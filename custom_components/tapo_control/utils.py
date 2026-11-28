@@ -175,12 +175,21 @@ def registerController(
     is_klap=None,
     hass=None,
     transport=None,
+    transport_method=None,
 ):
-    selected_transport_method = (
-        hass.data.get(DOMAIN_CONFIG, {}).get(CONF_TRANSPORT_METHOD)
-        if hass is not None
-        else None
-    )
+    # A transport method cached per device (stored in entry.data) wins over the
+    # global configuration.yaml default. Passing it lets pytapo skip the
+    # discover_login/rejects_legacy_login probes it would otherwise run on every
+    # connection to decide between the "pytapo" and "tpap" transports, which
+    # speeds up setup and reconnection for non-KLAP cameras such as the C500.
+    if transport_method is not None:
+        selected_transport_method = transport_method
+    else:
+        selected_transport_method = (
+            hass.data.get(DOMAIN_CONFIG, {}).get(CONF_TRANSPORT_METHOD)
+            if hass is not None
+            else None
+        )
     LOGGER.debug(
         f"Creating Tapo controller with transport method {selected_transport_method}."
     )

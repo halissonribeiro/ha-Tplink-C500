@@ -67,6 +67,10 @@ ENABLE_MOTION_SENSOR = "enable_motion_sensor"
 ENABLE_MEDIA_SYNC = "enable_media_sync"
 
 IS_KLAP_DEVICE = "is_klap_device"
+# Transport method resolved for this specific device on the first successful
+# connection, cached in entry.data so later setups/reconnections skip pytapo's
+# transport-detection probes. Distinct from the global CONF_TRANSPORT_METHOD.
+TRANSPORT_METHOD_DEVICE = "transport_method_device"
 REPORTED_IP_ADDRESS = "reported_ip_address"
 UPDATE_INTERVAL_MAIN = "update_interval_main"
 UPDATE_INTERVAL_BATTERY = "update_interval_battery"
