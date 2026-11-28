@@ -1,3 +1,10 @@
+> **Fork notice:** this repository (`ha-Tplink-C500`) is a fork of
+> [HomeAssistant-Tapo-Control](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control)
+> by [Juraj Nyíri](https://github.com/JurajNyiri) and contributors, licensed under
+> the [Apache License 2.0](LICENSE.md). It aims to improve Home Assistant support for the
+> TP-Link Tapo C500 camera. See [NOTICE](NOTICE) for attribution. All credit for the original
+> integration goes to the upstream authors; please support the original project.
+
 [![hacs_badge](https://img.shields.io/badge/HACS-Default-orange.svg)](https://github.com/hacs/integration)
 [![GitHub release](https://img.shields.io/github/release/JurajNyiri/HomeAssistant-Tapo-Control.svg)](https://github.com/JurajNyiri/HomeAssistant-Tapo-Control/releases/)
 [![HA integration usage](https://img.shields.io/badge/dynamic/json?color=41BDF5&logo=home-assistant&label=integration%20usage&suffix=%20installs&cacheSeconds=15600&url=https://analytics.home-assistant.io/custom_integrations.json&query=$.tapo_control.total)](https://analytics.home-assistant.io/custom_integrations.json)

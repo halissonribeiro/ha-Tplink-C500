@@ -1,0 +1,14 @@
+ha-Tplink-C500
+Fork of "HomeAssistant - Tapo: Cameras Control" (tapo_control)
+https://github.com/JurajNyiri/HomeAssistant-Tapo-Control
+
+Original work Copyright (c) Juraj Nyíri and contributors.
+Licensed under the Apache License, Version 2.0 (see LICENSE.md).
+
+Modifications Copyright (c) 2026 Halisson Ribeiro.
+Modifications are also licensed under the Apache License, Version 2.0.
+
+This fork was imported from upstream commit
+87a3ecf09b01a5417477ba6f71fff714c5556eda (2026-11-27), with full git history
+preserved. Changes made after that commit are recorded in this repository's
+git history.
