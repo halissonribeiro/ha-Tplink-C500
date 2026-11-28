@@ -102,6 +102,35 @@ async def async_setup_entry(
                     TapoLensDistortionCorrectionSwitch(entry, hass, config_entry)
                 )
 
+        if entry["camData"].get("linecrossing_detection_enabled") is not None:
+            lineCrossingValue = entry["camData"]["linecrossing_detection_enabled"]
+            if entry["chInfo"]:
+                for lens in entry["chInfo"]:
+                    chn_alias = lens.get("chn_alias", "")
+                    chn_id = lens.get("chn_id")
+                    if isinstance(lineCrossingValue, dict) and (
+                        str(chn_id) not in lineCrossingValue
+                        or lineCrossingValue.get(str(chn_id)) is None
+                    ):
+                        continue
+                    LOGGER.debug(
+                        f"Adding TapoLineCrossingDetectionSwitch for {chn_alias}, id: {chn_id}..."
+                    )
+                    switches.append(
+                        TapoLineCrossingDetectionSwitch(
+                            entry, hass, config_entry, chn_alias, chn_id
+                        )
+                    )
+            else:
+                LOGGER.debug("Adding TapoLineCrossingDetectionSwitch...")
+                switches.append(
+                    TapoLineCrossingDetectionSwitch(entry, hass, config_entry)
+                )
+
+        if entry["camData"].get("package_detection_enabled") is not None:
+            LOGGER.debug("Adding TapoPackageDetectionSwitch...")
+            switches.append(TapoPackageDetectionSwitch(entry, hass, config_entry))
+
         if "led" in entry["camData"] and entry["camData"]["led"] is not None:
             tapoIndicatorLedSwitch = TapoIndicatorLedSwitch(entry, hass, config_entry)
             LOGGER.debug("Adding tapoIndicatorLedSwitch...")
@@ -966,6 +995,110 @@ class TapoLensDistortionCorrectionSwitch(TapoSwitchEntity):
                 ldc_value = ldc_value.get(self.read_chn_id)
             self._attr_is_on = ldc_value == "on"
             self._attr_state = "on" if self._attr_is_on else "off"
+
+
+class TapoLineCrossingDetectionSwitch(TapoSwitchEntity):
+    def __init__(
+        self,
+        entry: dict,
+        hass: HomeAssistant,
+        config_entry,
+        specific_name=None,
+        chn_id=None,
+    ):
+        self.chn_id = chn_id
+        self.read_chn_id = str(chn_id) if chn_id else "1"
+        TapoSwitchEntity.__init__(
+            self,
+            f"Line Crossing Detection{" - " + specific_name if specific_name else ""}",
+            entry,
+            hass,
+            config_entry,
+            "mdi:vector-line",
+        )
+
+    async def async_update(self) -> None:
+        await self._coordinator.async_request_refresh()
+
+    async def async_turn_on(self) -> None:
+        result = await self._hass.async_add_executor_job(
+            self._controller.setLinecrossingDetection,
+            True,
+            [self.chn_id] if self.chn_id else None,
+        )
+        if "error_code" not in result or result["error_code"] == 0:
+            self._attr_state = "on"
+        self.async_write_ha_state()
+        await async_force_entry_refresh(self._hass, self._entry)
+
+    async def async_turn_off(self) -> None:
+        result = await self._hass.async_add_executor_job(
+            self._controller.setLinecrossingDetection,
+            False,
+            [self.chn_id] if self.chn_id else None,
+        )
+        if "error_code" not in result or result["error_code"] == 0:
+            self._attr_state = "off"
+        self.async_write_ha_state()
+        await async_force_entry_refresh(self._hass, self._entry)
+
+    def updateTapo(self, camData):
+        if not camData:
+            self._attr_state = STATE_UNAVAILABLE
+        else:
+            value = camData["linecrossing_detection_enabled"]
+            if isinstance(value, dict):
+                value = value.get(self.read_chn_id)
+            self._attr_is_on = value == "on"
+            self._attr_state = "on" if self._attr_is_on else "off"
+        LOGGER.debug(
+            "Updating TapoLineCrossingDetectionSwitch to: " + str(self._attr_state)
+        )
+
+
+class TapoPackageDetectionSwitch(TapoSwitchEntity):
+    def __init__(self, entry: dict, hass: HomeAssistant, config_entry):
+        TapoSwitchEntity.__init__(
+            self,
+            "Package Detection",
+            entry,
+            hass,
+            config_entry,
+            "mdi:package-variant-closed",
+        )
+
+    async def async_update(self) -> None:
+        await self._coordinator.async_request_refresh()
+
+    async def async_turn_on(self) -> None:
+        result = await self._hass.async_add_executor_job(
+            self._controller.setPackageDetection,
+            True,
+        )
+        if "error_code" not in result or result["error_code"] == 0:
+            self._attr_state = "on"
+        self.async_write_ha_state()
+        await async_force_entry_refresh(self._hass, self._entry)
+
+    async def async_turn_off(self) -> None:
+        result = await self._hass.async_add_executor_job(
+            self._controller.setPackageDetection,
+            False,
+        )
+        if "error_code" not in result or result["error_code"] == 0:
+            self._attr_state = "off"
+        self.async_write_ha_state()
+        await async_force_entry_refresh(self._hass, self._entry)
+
+    def updateTapo(self, camData):
+        if not camData:
+            self._attr_state = STATE_UNAVAILABLE
+        else:
+            self._attr_is_on = camData["package_detection_enabled"] == "on"
+            self._attr_state = "on" if self._attr_is_on else "off"
+        LOGGER.debug(
+            "Updating TapoPackageDetectionSwitch to: " + str(self._attr_state)
+        )
 
 
 class TapoPrivacySwitch(TapoSwitchEntity):
