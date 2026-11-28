@@ -41,6 +41,7 @@ from .const import (
     LIVE_VIEW_NATIVE_WEBRTC,
     ENABLE_WEBHOOKS,
     IS_KLAP_DEVICE,
+    TRANSPORT_METHOD_DEVICE,
     LOGGER,
     DOMAIN,
     ENABLE_MOTION_SENSOR,
@@ -652,6 +653,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     username = entry.data.get(CONF_USERNAME)
     password = entry.data.get(CONF_PASSWORD)
     isKlapDevice = entry.data.get(IS_KLAP_DEVICE)
+    cachedTransportMethod = entry.data.get(TRANSPORT_METHOD_DEVICE)
     motionSensor = entry.data.get(ENABLE_MOTION_SENSOR)
     enableTimeSync = entry.data.get(ENABLE_TIME_SYNC)
     # Disable onvif related capabilities if rtsp data not provided
@@ -692,6 +694,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
                 None,
                 isKlapDevice,
                 hass,
+                None,
+                cachedTransportMethod,
             )
         else:
             LOGGER.debug("Setting up controller using username and password.")
@@ -706,8 +710,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
                 None,
                 isKlapDevice,
                 hass,
+                None,
+                cachedTransportMethod,
             )
         LOGGER.debug("Controller has been set up.")
+
+        # Cache the transport method pytapo actually resolved so later
+        # setups/reconnections skip its detection probes. Writing only when it
+        # changed keeps this to a single write on first connect; the update
+        # listener does not reload on this key, so there is no reload loop.
+        resolvedTransportMethod = getattr(
+            getattr(tapoController, "transport", None), "method", None
+        )
+        if resolvedTransportMethod and resolvedTransportMethod != cachedTransportMethod:
+            LOGGER.debug(
+                "Caching resolved transport method '%s' for %s.",
+                resolvedTransportMethod,
+                host,
+            )
+            hass.config_entries.async_update_entry(
+                entry,
+                data={**entry.data, TRANSPORT_METHOD_DEVICE: resolvedTransportMethod},
+            )
 
         def getAllEntities(entry):
             # Gather all entities, including of children devices
