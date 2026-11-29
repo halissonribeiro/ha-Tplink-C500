@@ -1977,6 +1977,31 @@ async def getCamData(hass, controller, chInfo=None):
     camData["tamper_detection_sensitivity"] = tamper_detection_sensitivity
 
     try:
+        linecrossingDetectionData = data["getLinecrossingDetectionConfig"][0][
+            "linecrossing_detection"
+        ]["detection"]
+        if chInfo is None:
+            linecrossingDetectionData = {"1": linecrossingDetectionData}
+        linecrossing_detection_enabled = {}
+        for key, detectionData in linecrossingDetectionData.items():
+            if not isinstance(detectionData, dict):
+                continue
+            linecrossing_detection_enabled[str(key)] = detectionData.get("enabled")
+        if not linecrossing_detection_enabled:
+            linecrossing_detection_enabled = None
+    except Exception:
+        linecrossing_detection_enabled = None
+    camData["linecrossing_detection_enabled"] = linecrossing_detection_enabled
+
+    try:
+        package_detection_enabled = data["getPackageDetectionConfig"][0][
+            "package_detection"
+        ]["detection"]["enabled"]
+    except Exception:
+        package_detection_enabled = None
+    camData["package_detection_enabled"] = package_detection_enabled
+
+    try:
         presets = {
             id: data["getPresetConfig"][0]["preset"]["preset"]["name"][key]
             for key, id in enumerate(
@@ -3011,6 +3036,10 @@ def pytapoFunctionMap(pytapoFunctionName):
         return ["getGlassDetectionConfig"]
     elif pytapoFunctionName == "getTamperDetection":
         return ["getTamperDetectionConfig"]
+    elif pytapoFunctionName == "getLinecrossingDetection":
+        return ["getLinecrossingDetectionConfig"]
+    elif pytapoFunctionName == "getPackageDetection":
+        return ["getPackageDetectionConfig"]
     elif pytapoFunctionName == "getLdc":
         return ["getLensDistortionCorrection"]
     elif pytapoFunctionName == "getAlarm":
